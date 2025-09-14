@@ -74,7 +74,7 @@ Console.WriteLine(result); // 홀수
 
 ## 2. 제어문 (Control Statements)
 #### 조건문 
-- if / else if / else
+- `if` / `else if` / `else`
 >조건에 따라 다른 코드 실행
 
 ```
@@ -87,7 +87,7 @@ else
     Console.WriteLine("0");
 ```
 
-- switch
+- `switch`
 >값에 따라 여러 경우 중 하나 선택
 
 ```
@@ -103,7 +103,7 @@ switch (day)
 
 
 ## 3. 루프 (Loops)
-- for
+- `for`
 >정해진 횟수만큼 반복
 
 ```
@@ -113,7 +113,7 @@ for (int i = 1; i <= 5; i++)
 }
 ```
 
-- while
+- `while`
 >조건이 참일 동안 반복
 
 ```
@@ -125,7 +125,7 @@ while (i <= 5)
 }
 ```
 
-- do ... while
+- `do ... while`
 >조건을 나중에 검사 → 최소 1번은 실행됨
 ```
 int j = 1;
@@ -136,7 +136,7 @@ do
 } while (j <= 5);
 ```
 
-- foreach
+- `foreach`
 >배열이나 리스트 같은 컬렉션의 모든 원소를 순회
 
 ```
@@ -148,7 +148,7 @@ foreach (string name in names)
 ```
 
 ## 4. 루프 제어 키워드
-- break
+- `break`
 >루프를 완전히 종료
 
 ```
@@ -159,7 +159,7 @@ for (int k = 1; k <= 10; k++)
 }
 ```
 
-- continue
+- `continue`
 >이번 반복만 건너뛰고 다음 반복으로 진행
 
 ```
@@ -170,7 +170,7 @@ for (int k = 1; k <= 5; k++)
 }
 ```
 
-- return
+- `return`
 > - 메서드 실행 즉시 종료, 값을 호출한 곳으로 돌려줌
 > - `void` 메서드에서도 그냥 `return;`만 쓰면 함수 끝냄
 
