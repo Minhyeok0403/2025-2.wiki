@@ -1,5 +1,148 @@
 ## 1. 배열
+C# 배열: 개념·동작·주의점
+#### 1) 정체
 
+>- 참조형(reference type) 객체이며, 요소들은 연속 메모리에 저장된다
+>- 요소 자료형은 단일(type T 고정), 길이는 생성 시 고정(불변)
+>- 인덱스는 0부터 시작, 범위 밖 접근 시 IndexOutOfRangeException
+
+- 간단 예:
+```
+int[] a = new int[3]; // {0,0,0}
+a[2] = 7;
+```
+#### 2) 기본값과 초기화
+
+>- 값형 요소: 0, false, '\0' 등
+>- 참조형 요소: null
+>- 배열 변수를 새 배열로 재할당할 수는 있지만, 이미 만든 배열의 길이는 못 바꿈
+
+- 간단 예:
+```
+string[] s = new string[2]; // {null, null}
+s = new string[] { "A", "B", "C" }; // 새 배열로 교체
+```
+#### 3) 선언/생성/리터럴
+
+>- 선언+크기: new T[n]
+>- 리터럴 초기화: 중괄호 {}
+
+- 간단 예:
+```
+int[] x = new int[4];
+int[] y = { 1, 2, 3 };
+```
+#### 4) 길이·순회
+
+>- Length: 전체 길이
+>- foreach: 읽기 쉬운 순회(인덱스 필요 없을 때)
+
+- 간단 예:
+```
+int[] arr = { 2, 4, 6 };
+for (int i = 0; i < arr.Length; i++) { /* arr[i] */ }
+foreach (var v in arr) { /* v */ }
+```
+#### 5) 다차원 배열 vs 가변(Jagged) 배열
+
+>- 다차원: T[,] 형태, 직사각형 격자. 메모리도 한 덩어리
+>- 가변(배열의 배열): T[][], 각 행 길이 다를 수 있음
+
+-간단 예:
+```
+int[,] m = { {1,2}, {3,4} };   // m[1,0] == 3
+int[][] j = { new[]{1,2}, new[]{3,4,5} }; // j[1][2] == 5
+```
+
+- 언제 쓰나:
+   - 고정 격자 계산(행렬, 이미지): [,]
+   - 행마다 길이 다름/스파스: [][]
+
+#### 6) System.Array 기능(정적 메서드)
+
+>- 대표 기능
+>    - 정렬/역순: Array.Sort, Array.Reverse
+>    - 복사: Array.Copy, CopyTo
+>    - 탐색: Array.IndexOf, Array.LastIndexOf, Array.Find/FindAll/Exists
+>    - 변환: Array.ConvertAll
+>    - 초기화: Array.Clear
+>    - 크기 변경(실제로는 새 배열 생성 후 교체): Array.Resize(ref arr, newSize)
+
+- 간단 예:
+```
+int[] a = { 3, 1, 2 };
+Array.Sort(a);          // {1,2,3}
+int i = Array.IndexOf(a, 2); // 1
+```
+#### 7) 차원·길이 정보
+
+>- Rank: 차원 수
+>- GetLength(d): d번째 차원의 길이
+
+- 간단 예:
+```
+int[,] m = new int[2,3];
+int dims = m.Rank;        // 2
+int rows = m.GetLength(0); // 2
+int cols = m.GetLength(1); // 3
+```
+#### 8) 복사와 얕은/깊은 복사
+
+>- 배열 복사는 요소 단위 복사
+>- 요소가 참조형이면 기본적으로 얕은 복사(참조만 복사)
+
+- 간단 예:
+```
+int[] src = { 1, 2 };
+int[] dst = (int[])src.Clone(); // 별도 배열
+```
+#### 9) params와 배열
+
+>- 메서드의 가변 인자 받기: 호출 시 배열 자동 생성
+
+- 간단 예:
+```
+int Sum(params int[] nums) => nums.Sum();
+var s = Sum(1,2,3); // 내부적으로 int[] 생성
+```
+#### 10) 범위/끝에서 인덱스(C# 8+)
+
+>- 끝에서: ^1 == 마지막 요소
+>- 슬라이스: arr[start..end) (end는 미포함)
+
+- 간단 예:
+```
+int[] a = { 10, 20, 30, 40 };
+int last = a[^1];    // 40
+int[] mid = a[1..3]; // {20,30}
+```
+#### 11) 배열 공변성(covariance) 주의
+
+>- `string[]`을 `object[]`에 대입 가능(공변성)하지만 런타임 형식 오류가 날 수 있음
+>- 일반적으로 제네릭 컬렉션(List<T>) 권장
+
+- 간단 예(피해야 함):
+```
+object[] o = new string[1];
+/* o[0] = 123;  // ArrayTypeMismatchException */
+```
+#### 12) 성능 관점·대안
+
+>- 배열: 길이가 고정이고, 최소 오버헤드·최고의 순차 접근 성능
+>- List<T>: 길이 가변, 삽입/삭제·컬렉션 API 풍부(실무에서 더 자주 사용)
+>- 매우 작은 일시적 버퍼/핀ning/Interop: Span<T>, stackalloc(고급)
+
+- 간단 예(대안):
+```
+var list = new List<int> {1,2};
+list.Add(3); // 배열로는 불가(새로 만들어 교체해야 함)
+```
+#### 13) 흔한 실수 체크리스트
+
+>- off-by-one: i < arr.Length 잊지 않기
+>- 길이 변경 불가: Resize는 새 배열을 만든다
+>- 참조 공유로 인한 부작용: 같은 배열을 여러 변수로 가리키면 한쪽 변경이 다른 쪽에도 영향
+>- 다차원 vs 가변 혼동: 인덱싱 표기 [,] vs [][] 다름
 
 ## 2. [객체 지향(OOP)](https://github.com/hansei-it/study/wiki/OOP(%EA%B0%9D%EC%B2%B4%EC%A7%80%ED%96%A5%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D))
 
